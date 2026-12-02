@@ -1,0 +1,27 @@
+name: Publish to npm
+
+# npm trusted publishing: GitHub proves who it is to npm with a short-lived OIDC token, so no npm token is stored anywhere.
+# One-time setup on npmjs.com (package settings, Trusted Publisher): organization/user OsakaSaul, repository
+# activepieces-piece-foxapis, workflow file publish.yml. Then push a tag like v0.1.0.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  id-token: write   # OIDC for trusted publishing and provenance
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm install -g npm@latest
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm publish --access public

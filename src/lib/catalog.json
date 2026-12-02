@@ -1,0 +1,635 @@
+{
+  "name": "FoxAPIs",
+  "site": "https://foxapis.com",
+  "api": "https://api.foxapis.com",
+  "mcp": "https://foxapis.com/mcp",
+  "docs": "https://foxapis.com/docs",
+  "getKey": "https://foxapis.com/trial",
+  "generatedFrom": {
+    "openapi": "1.5.0",
+    "mcpTools": 31
+  },
+  "actions": [
+    {
+      "name": "enrich_person",
+      "title": "Enrich a person",
+      "description": "Resolve a person to verified contact details and identity from a name and company or a profile link.",
+      "method": "POST",
+      "path": "/v1/enrich_person",
+      "auth": "bearer",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "linkedin_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "twitter_handle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "default": "light"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ]
+      },
+      "credits": {
+        "model": "flat",
+        "credits": 25,
+        "unit": null
+      },
+      "async": true
+    },
+    {
+      "name": "find_email",
+      "title": "Find a work email",
+      "description": "Find the best email for a person at a company domain, with its check result: verified, risky or invalid. Charged only when an email is found.",
+      "method": "POST",
+      "path": "/v1/find_email",
+      "auth": "bearer",
+      "inputSchema": {
+        "properties": {
+          "website": {
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "website"
+        ]
+      },
+      "credits": {
+        "model": "flat",
+        "credits": 10,
+        "unit": null
+      },
+      "async": false
+    },
+    {
+      "name": "list_form_d_raises",
+      "title": "List Form D raises",
+      "description": "A list of SEC Form D filings (private raises), newest first. Filter by state, industry, amount, filing dates and first-time filers. Each row has the filed amounts and a source link.",
+      "method": "POST",
+      "path": "/v1/raises/form-d/list",
+      "auth": "bearer",
+      "inputSchema": {
+        "properties": {
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The filer's state, for example CA (SEC two-character code)."
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Form D industry group, exact words, for example Biotechnology or Other Technology."
+          },
+          "amount_min": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Smallest amount in US dollars."
+          },
+          "amount_max": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Largest amount in US dollars."
+          },
+          "amount_field": {
+            "type": "string",
+            "enum": [
+              "sold",
+              "offering"
+            ],
+            "description": "Which filed figure amount_min and amount_max apply to: sold so far, or the offering size.",
+            "default": "sold"
+          },
+          "date_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filed on or after (YYYY-MM-DD). Default: 30 days before date_to."
+          },
+          "date_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filed on or before (YYYY-MM-DD). Default: today. One search covers at most 93 days."
+          },
+          "first_time_only": {
+            "type": "boolean",
+            "description": "Only new filings from filers with no earlier Form D in our records.",
+            "default": false
+          },
+          "include_amendments": {
+            "type": "boolean",
+            "description": "Also return amendments (Form D/A).",
+            "default": false
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 500,
+            "minimum": 1,
+            "description": "Most rows to return. You pay for rows returned, in blocks of 10.",
+            "default": 100
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "next_cursor from the previous page, sent with the same filters."
+          }
+        },
+        "type": "object"
+      },
+      "credits": {
+        "model": "per_unit",
+        "credits": 10,
+        "unit": "10 rows returned (a started 10 counts)"
+      },
+      "async": false
+    },
+    {
+      "name": "list_layoffs",
+      "title": "List layoff records",
+      "description": "A list of US layoff records, newest first: state layoff (WARN) notices and SEC 8-K Item 2.05 filings. Filter by state, company, dates and smallest headcount. Each row has its date and source link.",
+      "method": "POST",
+      "path": "/v1/layoffs/list",
+      "auth": "bearer",
+      "inputSchema": {
+        "properties": {
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Two-letter US state, for example CA. Returns state layoff notices only."
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Part of the company name as filed; at least 2 characters."
+          },
+          "date_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Notice or filing date on or after (YYYY-MM-DD)."
+          },
+          "date_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Notice or filing date on or before (YYYY-MM-DD)."
+          },
+          "min_employees": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000,
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only records stating at least this many employees."
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "warn",
+                  "sec_8k"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "warn for state notices only, sec_8k for company filings only. Leave out for both."
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 500,
+            "minimum": 1,
+            "description": "Most rows to return. You pay for rows returned, in blocks of 10.",
+            "default": 100
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "next_cursor from the previous page, sent with the same filters."
+          }
+        },
+        "type": "object"
+      },
+      "credits": {
+        "model": "per_unit",
+        "credits": 10,
+        "unit": "10 rows returned (a started 10 counts)"
+      },
+      "async": false
+    },
+    {
+      "name": "get_executive_changes",
+      "title": "Get executive changes",
+      "description": "Appointments and departures reported on SEC Form 8-K Item 5.02, one record per filing, newest first. Search by company, person, CIK or dates.",
+      "method": "POST",
+      "path": "/v1/executive_changes",
+      "auth": "bearer",
+      "inputSchema": {
+        "properties": {
+          "accession": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 25
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Exact: one Form 8-K by its accession number. Send it alone."
+          },
+          "cik": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9999999999,
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SEC CIK number: that company only."
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Words from the company name; every word must appear as a whole word."
+          },
+          "person": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person's first and last name; every word must appear as a whole word."
+          },
+          "filed_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filings filed on or after this date (YYYY-MM-DD)."
+          },
+          "filed_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filings filed on or before this date (YYYY-MM-DD)."
+          },
+          "include_unconfirmed": {
+            "type": "boolean",
+            "description": "Also return changes whose name or role the filing sentence alone does not confirm. Each is marked confirmed_from_filing_text: false.",
+            "default": false
+          },
+          "page": {
+            "type": "integer",
+            "maximum": 200,
+            "minimum": 1,
+            "default": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "maximum": 25,
+            "minimum": 1,
+            "description": "Most filings to return. You pay for each one returned.",
+            "default": 5
+          }
+        },
+        "type": "object"
+      },
+      "credits": {
+        "model": "per_unit",
+        "credits": 10,
+        "unit": "record"
+      },
+      "async": false
+    },
+    {
+      "name": "check_vendor_risk",
+      "title": "Check a vendor",
+      "description": "Dated, sourced warning signs about the company behind a service: layoffs, time since the last Form D, executive departures, an acquisition, and silence on its public changelog.",
+      "method": "POST",
+      "path": "/v1/vendor_risk",
+      "auth": "bearer",
+      "inputSchema": {
+        "properties": {
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The company's website domain, for example twilio.com."
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The company's legal or trading name, for example Twilio. Send it with the domain for the most checks."
+          },
+          "cik": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9999999999,
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SEC CIK number."
+          }
+        },
+        "type": "object"
+      },
+      "credits": {
+        "model": "flat",
+        "credits": 10,
+        "unit": null
+      },
+      "async": false
+    },
+    {
+      "name": "get_ownership",
+      "title": "Who holds a public company",
+      "description": "Who holds a US public company, from its SEC filings. Give one of CIK, ticker or company name.",
+      "method": "POST",
+      "path": "/v1/ownership",
+      "auth": "bearer",
+      "inputSchema": {
+        "properties": {
+          "sec_cik": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9999999999,
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Exact: the company's SEC CIK number."
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Exact: the ticker the SEC's list gives the company today."
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Words from the company name; every word must appear as a whole word. Several matches return the list, free."
+          }
+        },
+        "type": "object"
+      },
+      "credits": {
+        "model": "flat",
+        "credits": 10,
+        "unit": null
+      },
+      "async": false
+    },
+    {
+      "name": "find_form_d_filings",
+      "title": "Free: find Form D filings by company name",
+      "description": "Free, no key.",
+      "method": "MCP",
+      "tool": "free_form_d_search",
+      "auth": "none",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string",
+            "description": "Words from the company name, at least one of three letters or more"
+          }
+        },
+        "required": [
+          "company"
+        ]
+      },
+      "credits": {
+        "model": "free",
+        "credits": 0,
+        "unit": null
+      },
+      "async": false
+    },
+    {
+      "name": "find_warn_notices",
+      "title": "Free: find state WARN layoff notices by employer name",
+      "description": "Free, no key.",
+      "method": "MCP",
+      "tool": "free_warn_search",
+      "auth": "none",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string",
+            "description": "Words from the employer name, at least one of three letters or more"
+          }
+        },
+        "required": [
+          "company"
+        ]
+      },
+      "credits": {
+        "model": "free",
+        "credits": 0,
+        "unit": null
+      },
+      "async": false
+    }
+  ]
+}
