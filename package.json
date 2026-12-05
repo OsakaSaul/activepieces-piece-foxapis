@@ -1,23 +1,46 @@
 {
   "name": "activepieces-piece-foxapis",
-  "version": "0.1.0",
-  "description": "FoxAPIs for Activepieces: find work emails, enrich people, list SEC Form D raises and layoff records, executive changes, vendor risk and ownership. One FoxAPIs key.",
-  "keywords": ["activepieces", "piece", "foxapis", "form-d", "layoffs", "sec", "enrichment"],
+  "version": "0.2.0",
+  "description": "FoxAPIs for Activepieces: background check and due diligence on people and companies, SEC Form D raises, WARN layoff notices, executive changes, vendor risk, ownership and work emails.",
+  "keywords": [
+    "activepieces",
+    "piece",
+    "foxapis",
+    "background-check",
+    "due-diligence",
+    "sec-form-d",
+    "warn-layoff-notices",
+    "vendor-risk",
+    "enrichment"
+  ],
   "license": "MIT",
   "homepage": "https://foxapis.com",
-  "author": { "name": "FoxAPIs", "url": "https://foxapis.com" },
-  "repository": { "type": "git", "url": "git+https://github.com/OsakaSaul/activepieces-piece-foxapis.git" },
+  "author": {
+    "name": "FoxAPIs",
+    "url": "https://foxapis.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OsakaSaul/activepieces-piece-foxapis.git"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "files": ["dist", "README.md", "LICENSE.md"],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE.md"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test"
+    "test": "npm run build && node --test",
+    "lint": "eslint src"
   },
   "dependencies": {
     "@activepieces/pieces-framework": "0.32.0"
   },
   "devDependencies": {
-    "typescript": "5.6.3"
+    "eslint": "^9.17.0",
+    "typescript": "5.6.3",
+    "typescript-eslint": "^8.18.0"
   }
 }

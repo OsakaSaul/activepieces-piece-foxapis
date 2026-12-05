@@ -7,7 +7,7 @@
   "getKey": "https://foxapis.com/trial",
   "generatedFrom": {
     "openapi": "1.5.0",
-    "mcpTools": 31
+    "note": "0.2.0: fields refreshed from the live openapi.json on 2026-12-05; six actions added by hand"
   },
   "actions": [
     {
@@ -65,6 +65,16 @@
           "mode": {
             "type": "string",
             "default": "light"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -72,12 +82,9 @@
           "name"
         ]
       },
-      "credits": {
-        "model": "flat",
-        "credits": 25,
-        "unit": null
-      },
-      "async": true
+      "async": true,
+      "free": false,
+      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions."
     },
     {
       "name": "find_email",
@@ -107,12 +114,8 @@
           "website"
         ]
       },
-      "credits": {
-        "model": "flat",
-        "credits": 10,
-        "unit": null
-      },
-      "async": false
+      "async": false,
+      "free": false
     },
     {
       "name": "list_form_d_raises",
@@ -232,16 +235,36 @@
               }
             ],
             "description": "next_cursor from the previous page, sent with the same filters."
+          },
+          "after": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only filings stored since this cursor, oldest first. Send the next_cursor of your last poll, now to start from this moment, or auto to let us keep the cursor for you (the first auto call returns the newest 3 rows free, with sample true). A poll that finds nothing new costs nothing. Not with cursor, date_from or date_to."
+          },
+          "consumer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only with after=auto: a label (up to 64 characters, default default) so one key can run several independent workflows, each with its own place in the list."
           }
         },
         "type": "object"
       },
-      "credits": {
-        "model": "per_unit",
-        "credits": 10,
-        "unit": "10 rows returned (a started 10 counts)"
-      },
-      "async": false
+      "async": false,
+      "free": false
     },
     {
       "name": "list_layoffs",
@@ -346,16 +369,36 @@
               }
             ],
             "description": "next_cursor from the previous page, sent with the same filters."
+          },
+          "after": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only records stored since this cursor, oldest first. Send the next_cursor of your last poll, now to start from this moment, or auto to let us keep the cursor for you (the first auto call returns the newest 3 rows free, with sample true). A poll that finds nothing new costs nothing. Not with cursor."
+          },
+          "consumer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only with after=auto: a label (up to 64 characters, default default) so one key can run several independent workflows, each with its own place in the list."
           }
         },
         "type": "object"
       },
-      "credits": {
-        "model": "per_unit",
-        "credits": 10,
-        "unit": "10 rows returned (a started 10 counts)"
-      },
-      "async": false
+      "async": false,
+      "free": false
     },
     {
       "name": "get_executive_changes",
@@ -456,16 +499,36 @@
             "minimum": 1,
             "description": "Most filings to return. You pay for each one returned.",
             "default": 5
+          },
+          "after": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only filings stored since this cursor, oldest first. Send the next_cursor of your last poll, now to start from this moment, or auto to let us keep the cursor for you (the first auto call returns the newest 3 filings free, with sample true). A poll that finds nothing new costs nothing. Not with page or accession."
+          },
+          "consumer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only with after=auto: a label (up to 64 characters, default default) so one key can run several independent workflows, each with its own place in the list."
           }
         },
         "type": "object"
       },
-      "credits": {
-        "model": "per_unit",
-        "credits": 10,
-        "unit": "record"
-      },
-      "async": false
+      "async": false,
+      "free": false
     },
     {
       "name": "check_vendor_risk",
@@ -516,12 +579,9 @@
         },
         "type": "object"
       },
-      "credits": {
-        "model": "flat",
-        "credits": 10,
-        "unit": null
-      },
-      "async": false
+      "async": false,
+      "free": false,
+      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions."
     },
     {
       "name": "get_ownership",
@@ -572,12 +632,8 @@
         },
         "type": "object"
       },
-      "credits": {
-        "model": "flat",
-        "credits": 10,
-        "unit": null
-      },
-      "async": false
+      "async": false,
+      "free": false
     },
     {
       "name": "find_form_d_filings",
@@ -598,12 +654,8 @@
           "company"
         ]
       },
-      "credits": {
-        "model": "free",
-        "credits": 0,
-        "unit": null
-      },
-      "async": false
+      "async": false,
+      "free": true
     },
     {
       "name": "find_warn_notices",
@@ -624,12 +676,167 @@
           "company"
         ]
       },
-      "credits": {
-        "model": "free",
-        "credits": 0,
-        "unit": null
+      "async": false,
+      "free": true
+    },
+    {
+      "name": "ai_access",
+      "title": "Check AI access to a web page",
+      "description": "Says whether AI assistants can read a web page, and what stops them if they cannot.",
+      "method": "POST",
+      "path": "/v1/ai_access",
+      "auth": "bearer",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The web page to check, for example yourshop.com/pricing."
+          }
+        },
+        "required": [
+          "url"
+        ]
       },
-      "async": false
+      "free": false
+    },
+    {
+      "name": "vet_person",
+      "title": "Check a person's claims",
+      "description": "Background check on what a person says about themselves: one verdict per claim with the record that settled it and what was not checked. A longer check returns a job ID: read it with Get a job result.",
+      "method": "POST",
+      "path": "/v1/vet_person",
+      "auth": "bearer",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The person's full name."
+          },
+          "company": {
+            "type": "string",
+            "description": "Where they work (optional)."
+          },
+          "title": {
+            "type": "string",
+            "description": "Their job title (optional)."
+          },
+          "claims": {
+            "type": "string",
+            "description": "The claims to check, one per line (optional)."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "free": false,
+      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions."
+    },
+    {
+      "name": "candidate_compare",
+      "title": "Compare candidates",
+      "description": "Compares 2 to 10 candidates side by side against a role brief, on sourced evidence. People with too little public record are listed and not charged.",
+      "method": "POST",
+      "path": "/v1/candidate_compare",
+      "auth": "bearer",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "candidates": {
+            "type": "names",
+            "description": "2 to 10 candidate names."
+          },
+          "jobDescription": {
+            "type": "string",
+            "description": "The role they are compared for."
+          }
+        },
+        "required": [
+          "candidates"
+        ]
+      },
+      "free": false,
+      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions."
+    },
+    {
+      "name": "compare_people",
+      "title": "Compare people",
+      "description": "Ranks 2 or more people side by side on sourced evidence. People with too little public record are listed and not charged.",
+      "method": "POST",
+      "path": "/v1/compare_people",
+      "auth": "bearer",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subjects": {
+            "type": "names",
+            "description": "Names of the people, at least 2."
+          },
+          "context": {
+            "type": "string",
+            "description": "What the comparison is for (optional)."
+          }
+        },
+        "required": [
+          "subjects"
+        ]
+      },
+      "free": false,
+      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions."
+    },
+    {
+      "name": "get_dossier",
+      "title": "Get a person dossier",
+      "description": "Due diligence report on one person: identity, history, affiliations and warning signs, with sources. A new report takes a while: you get a job ID to read with Get a job result.",
+      "method": "POST",
+      "path": "/v1/get_dossier",
+      "auth": "bearer",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The person's full name."
+          },
+          "company": {
+            "type": "string",
+            "description": "Where they work (optional)."
+          },
+          "title": {
+            "type": "string",
+            "description": "Their job title (optional)."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "free": false,
+      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions."
+    },
+    {
+      "name": "get_job_result",
+      "title": "Get a job result",
+      "description": "Reads the result of an earlier check by its job ID. It does not start a new check.",
+      "method": "GET",
+      "path": "/v1/jobs/{job_id}",
+      "auth": "bearer",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "description": "The job ID an earlier action returned."
+          }
+        },
+        "required": [
+          "job_id"
+        ]
+      },
+      "free": true,
+      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions."
     }
   ]
 }

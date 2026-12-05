@@ -1,14 +1,14 @@
 import { createPiece, PieceAuth, createAction, Property } from '@activepieces/pieces-framework';
 import catalog from './lib/catalog.json';
 
-// One piece, nine actions, all read from catalog.json (generated from the live FoxAPIs OpenAPI, tools list and prices).
-// Paid actions call https://api.foxapis.com with the key as a Bearer token. The two free actions call the public tool
+// One piece; every action is described in lib/catalog.json (fields taken from the live FoxAPIs openapi.json).
+// Actions call https://api.foxapis.com with the key as a Bearer token. The two free searches call the public tool
 // endpoint and need no key; the connection is still asked for so every action works the same way.
 
 type Schema = { type?: string; anyOf?: Schema[]; description?: string; enum?: unknown[]; properties?: Record<string, Schema>; required?: string[] };
 type Action = {
   name: string; title: string; description: string; method: string; path?: string; tool?: string;
-  inputSchema: Schema; credits: { credits: number; unit: string | null };
+  inputSchema: Schema; free: boolean; disclaimer?: string;
 };
 
 const API = (catalog as { api: string }).api;
@@ -23,22 +23,30 @@ export const auth = PieceAuth.SecretText({
 function propFor(name: string, s0: Schema, required: boolean) {
   // a field that may be a string or null is shown as the string
   const s: Schema = s0.type ? s0 : { ...s0, type: (s0.anyOf || []).map((x) => x.type).find((t) => t && t !== 'null') };
-  const label = name.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+  const label = name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())
+    .replace(/\b(url|ein|cik|id|sec)\b/gi, (w) => w.toUpperCase()).replace('Linkedin', 'LinkedIn').replace('Subjects', 'People');
   const base = { displayName: label, description: s.description || '', required };
+  if (s.type === 'names') return Property.Array(base);   // a list of names, sent as [{ name }]
   if (s.type === 'integer' || s.type === 'number') return Property.Number(base);
   if (s.type === 'boolean') return Property.Checkbox({ ...base, required: false, defaultValue: false });
   if (s.type === 'string') return Property.ShortText(base);
   return Property.Json({ ...base, defaultValue: {} });
 }
 
-function cost(a: Action): string {
-  if (a.credits.credits === 0) return 'Free.';
-  return `${a.credits.credits} credits${a.credits.unit ? ` per ${a.credits.unit}` : ''}.`;
+export function describe(a: Action): string {
+  const price = a.free ? 'Free.' : 'Same credits as calling FoxAPIs directly. Pricing: https://foxapis.com/pricing';
+  return [a.description.replace(/\s*Free, no key\.$/, ''), price, a.disclaimer].filter(Boolean).join(' ');
 }
 
 export async function callAction(a: Action, key: string, input: Record<string, unknown>, doFetch: typeof fetch = fetch) {
   const body: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(input)) if (v !== undefined && v !== null && v !== '') body[k] = v;
+  for (const [k, s] of Object.entries(a.inputSchema.properties || {})) {
+    if (s.type !== 'names') continue;
+    const names = (Array.isArray(body[k]) ? (body[k] as unknown[]) : []).map((n) => String(n).trim()).filter(Boolean);
+    if (names.length < 2) throw new Error('FoxAPIs: give at least two names.');
+    body[k] = names.map((name) => ({ name }));
+  }
   if (a.method === 'MCP') {
     const res = await doFetch(MCP, {
       method: 'POST',
@@ -53,7 +61,13 @@ export async function callAction(a: Action, key: string, input: Record<string, u
     const first = out.result?.content?.[0]?.text;
     try { return first ? JSON.parse(first) : out.result; } catch { return { text: first }; }
   }
-  const res = await doFetch(`${API}${a.path}`, {
+  let url = `${API}${a.path}`;
+  if (a.method === 'GET') {   // reading an earlier job: the ID goes in the address, nothing is sent
+    const id = String(body.job_id || '').trim();
+    if (!/^[A-Za-z0-9_-]{6,80}$/.test(id)) throw new Error('FoxAPIs: that is not a job ID.');
+    url = url.replace('{job_id}', id);
+  }
+  const res = await doFetch(url, a.method === 'GET' ? { method: 'GET', headers: { authorization: `Bearer ${key}` } } : {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
     body: JSON.stringify(body),
@@ -67,7 +81,7 @@ export const actions = (catalog as unknown as { actions: Action[] }).actions.map
   createAction({
     name: a.name,
     displayName: a.title,
-    description: `${a.description} ${cost(a)}`,
+    description: describe(a),
     auth,
     props: Object.fromEntries(
       Object.entries(a.inputSchema.properties || {}).map(([k, s]) => [k, propFor(k, s, (a.inputSchema.required || []).includes(k))]),
@@ -80,10 +94,10 @@ export const actions = (catalog as unknown as { actions: Action[] }).actions.map
 
 export const foxapis = createPiece({
   displayName: 'FoxAPIs',
-  description: 'Company and people data: work emails, Form D raises, layoffs, executive changes, vendor risk and ownership.',
+  description: 'Background check and due diligence on people and companies, SEC Form D raises, WARN layoff notices, executive changes, vendor risk, ownership and work emails.',
   auth,
   minimumSupportedRelease: '0.30.0',
-  logoUrl: 'https://foxapis.com/favicon.png',
+  logoUrl: 'https://foxapis.com/brand/fox-head-square-512.png',
   authors: ['foxapis'],
   actions,
   triggers: [],

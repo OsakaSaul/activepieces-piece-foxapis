@@ -2,12 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { foxapis, actions, callAction } = require('../dist/index.js');
+const { foxapis, actions, callAction, describe } = require('../dist/index.js');
 const catalog = require('../src/lib/catalog.json');
 
-test('nine actions, at most ten, none called api_request', () => {
-  assert.equal(actions.length, 9);
-  assert.ok(actions.length <= 10);
+test('fifteen actions with unique names, none a raw request', () => {
+  assert.equal(actions.length, 15);
+  assert.equal(new Set(catalog.actions.map((a) => a.name)).size, 15);
   assert.ok(!catalog.actions.some((a) => /api_request/i.test(a.name)));
 });
 
@@ -42,4 +42,28 @@ test('an API error becomes a step error', async () => {
   const fake = async () => ({ ok: false, status: 402, text: async () => 'not enough credits' });
   const a = catalog.actions.find((x) => x.name === 'find_email');
   await assert.rejects(() => callAction(a, 'k', { domain: 'x.com' }, fake), /FoxAPIs 402: not enough credits/);
+});
+
+const DISCLAIMER = 'FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions.';
+const byName = (n) => catalog.actions.find((a) => a.name === n);
+const ok = (seen) => async (url, init) => { seen.url = url; seen.init = init; return { ok: true, status: 200, text: async () => '{}' }; };
+
+test('people and company checks carry the disclaimer; no credit counts or dollar prices', () => {
+  for (const n of ['enrich_person', 'check_vendor_risk', 'vet_person', 'candidate_compare', 'compare_people', 'get_dossier', 'get_job_result']) assert.ok(describe(byName(n)).endsWith(DISCLAIMER), n);
+  for (const a of catalog.actions) assert.ok(!/\d+ credits|\$\d/i.test(describe(a)), a.name);
+});
+
+test('a name list is sent as objects, and one name is refused', async () => {
+  const seen = {};
+  await callAction(byName('compare_people'), 'k', { subjects: ['A Person', ' B Person ', ''] }, ok(seen));
+  assert.deepEqual(JSON.parse(seen.init.body), { subjects: [{ name: 'A Person' }, { name: 'B Person' }] });
+  await assert.rejects(() => callAction(byName('candidate_compare'), 'k', { candidates: ['Only One'] }, ok({})), /at least two names/);
+});
+
+test('a job is read with GET and a bad ID is refused before any call', async () => {
+  const seen = {};
+  await callAction(byName('get_job_result'), 'k', { job_id: '4ce60a77-55a0-4cbc-87de-25d2b4cd9019' }, ok(seen));
+  assert.equal(seen.url, 'https://api.foxapis.com/v1/jobs/4ce60a77-55a0-4cbc-87de-25d2b4cd9019');
+  assert.equal(seen.init.method, 'GET');
+  await assert.rejects(() => callAction(byName('get_job_result'), 'k', { job_id: '../prices' }, ok({})), /not a job ID/);
 });
