@@ -9,3 +9,7 @@ FoxAPIs proprietary research. Not intended to be the sole basis for hiring, cred
 Install on a self-hosted Activepieces: add the npm package `activepieces-piece-foxapis` (Settings, Pieces, Install piece, npm). Free Cloud plans cannot install custom pieces; this is for self-hosters.
 
 Action fields are listed in `src/lib/catalog.json`. MIT licence.
+
+---
+
+Part of the Fox family, made by one developer: [FoxAPIs](https://foxapis.com), [FoxPlug](https://foxplug.com), [GetFoxChat](https://getfoxchat.com) and [MentionFox](https://mentionfox.com). Every product is listed at https://github.com/OsakaSaul/OsakaSaul .
