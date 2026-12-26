@@ -4,7 +4,7 @@ Background check and due diligence on people and companies, SEC Form D raises an
 
 Same credits as calling FoxAPIs directly. Pricing: https://foxapis.com/pricing. Get a free key at https://foxapis.com/trial?ref=gh-activepieces.
 
-FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions.
+FoxAPIs proprietary research. Not intended to be the sole basis for credit or tenancy decisions.
 
 Install on a self-hosted Activepieces: add the npm package `activepieces-piece-foxapis` (Settings, Pieces, Install piece, npm). Free Cloud plans cannot install custom pieces; this is for self-hosters.
 

@@ -84,7 +84,7 @@
       },
       "async": true,
       "free": false,
-      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions."
+      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for credit or tenancy decisions."
     },
     {
       "name": "find_email",
@@ -581,7 +581,7 @@
       },
       "async": false,
       "free": false,
-      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions."
+      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for credit or tenancy decisions."
     },
     {
       "name": "get_ownership",
@@ -732,7 +732,7 @@
         ]
       },
       "free": false,
-      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions."
+      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for credit or tenancy decisions."
     },
     {
       "name": "candidate_compare",
@@ -758,7 +758,7 @@
         ]
       },
       "free": false,
-      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions."
+      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for credit or tenancy decisions."
     },
     {
       "name": "compare_people",
@@ -784,7 +784,7 @@
         ]
       },
       "free": false,
-      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions."
+      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for credit or tenancy decisions."
     },
     {
       "name": "get_dossier",
@@ -814,7 +814,7 @@
         ]
       },
       "free": false,
-      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions."
+      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for credit or tenancy decisions."
     },
     {
       "name": "get_job_result",
@@ -836,7 +836,7 @@
         ]
       },
       "free": true,
-      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions."
+      "disclaimer": "FoxAPIs proprietary research. Not intended to be the sole basis for credit or tenancy decisions."
     }
   ]
 }

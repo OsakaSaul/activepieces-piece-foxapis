@@ -44,7 +44,7 @@ test('an API error becomes a step error', async () => {
   await assert.rejects(() => callAction(a, 'k', { domain: 'x.com' }, fake), /FoxAPIs 402: not enough credits/);
 });
 
-const DISCLAIMER = 'FoxAPIs proprietary research. Not intended to be the sole basis for hiring, credit or tenancy decisions.';
+const DISCLAIMER = 'FoxAPIs proprietary research. Not intended to be the sole basis for credit or tenancy decisions.';
 const byName = (n) => catalog.actions.find((a) => a.name === n);
 const ok = (seen) => async (url, init) => { seen.url = url; seen.init = init; return { ok: true, status: 200, text: async () => '{}' }; };
 
